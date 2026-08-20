@@ -1,0 +1,1 @@
+deploy-voting = forge script script/DeployVoting.s.sol --rpc-url 127.0.0.1:8545 --broadcast
