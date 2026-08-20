@@ -3,6 +3,12 @@
 pragma solidity ^0.8.18;
 
 contract Voting {
+    address public immutable i_owner;
+
+    constructor() {
+        i_owner = msg.sender;
+    }
+
     struct Candidate {
         string name;
         uint256 voteCount;
@@ -11,7 +17,8 @@ contract Voting {
     Candidate[] public candidates;
     mapping(address => bool) public hasVoted;
 
-    function addCandidate(string memory name) public {
+    function addCandidate(string calldata name) public {
+        require(msg.sender == i_owner, "Not Owner");
         candidates.push(Candidate({name: name, voteCount: 0}));
     }
 

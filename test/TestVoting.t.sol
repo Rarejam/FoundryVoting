@@ -97,4 +97,55 @@ contract TestVoting is Test {
 
         assertEq(winner, "No candidates available");
     }
+
+    function testOwnerCanAddCandidates() public {
+        voting.addCandidate("Alice");
+        (string memory name, uint256 voteCount) = voting.candidates(0);
+
+        assertEq(name, "Alice");
+        assertEq(voteCount, 0);
+    }
+
+    function testNonOwnerCannotAddCandidates() public {
+        address user = makeAddr("user");
+
+        vm.prank(user);
+
+        vm.expectRevert("Not Owner");
+        voting.addCandidate("Bob");
+    }
+
+    function testGetCandidateWithInvalidIndex() public {
+        voting.addCandidate("Alice");
+
+        vm.expectRevert("Invalid candidate index");
+        voting.getCandidate(1); // Invalid candidate index
+    }
+
+    function testIntegrationFullVotingFlow() public {
+        voting.addCandidate("Alice");
+        voting.addCandidate("Bob");
+
+        address voter1 = makeAddr("voter1");
+        address voter2 = makeAddr("voter2");
+        address voter3 = makeAddr("voter3");
+
+        vm.prank(voter1);
+        voting.vote(0);
+
+        vm.prank(voter2);
+        voting.vote(1);
+
+        vm.prank(voter3);
+        voting.vote(0);
+
+        (string memory nameAlice, uint256 voteCountAlice) = voting.getCandidate(
+            0
+        );
+        (string memory nameBob, uint256 voteCountBob) = voting.getCandidate(1);
+
+        string memory winner = voting.getWinner();
+        assertEq(nameAlice, winner);
+        assertEq(voteCountAlice, 2);
+    }
 }
